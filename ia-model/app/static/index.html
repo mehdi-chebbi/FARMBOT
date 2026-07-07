@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Plant Doctor Chatbot – OSS</title>
+
+<!-- FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- LIBRARIES -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+<!-- STYLES -->
+<style>
+/* ===== THEME TOKENS ===== */
+:root{
+  --bg-gradient: radial-gradient(1200px 800px at 10% -10%, #c7f9cc 0%, transparent 45%),
+                  radial-gradient(1200px 800px at 110% 10%, #bde0fe 0%, transparent 45%),
+                  linear-gradient(135deg,#e0f2fe,#f5f3ff);
+  --card-bg:rgba(255,255,255,.8);
+  --surface:rgba(255,255,255,.6);
+  --border:#e2e8f0;
+  --primary:#0d6efd;
+  --accent:#22c55e;
+  --radius:20px;
+  --text:#0f172a;
+  --muted:#64748b;
+  --shadow: 0 20px 50px -25px rgba(13,110,253,.45);
+  --ring: 0 0 0 8px rgba(13,110,253,.08);
+}
+[data-theme="dark"]{
+  --bg-gradient:
+    radial-gradient(900px 600px at -10% -10%, #0b1220 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 10%, #0f2439 0%, transparent 60%),
+    radial-gradient(circle at 25% 25%,#1e293b,#0f172a);
+  --card-bg:rgba(17,24,39,.7);
+  --surface:rgba(30,41,59,.6);
+  --border:#334155;
+  --primary:#4f8cff;
+  --accent:#22c55e;
+  --text:#e5e7eb;
+  --muted:#93a3b8;
+  --shadow: 0 25px 60px -25px rgba(0,0,0,.55);
+  --ring: 0 0 0 8px rgba(79,140,255,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+  background:var(--bg-gradient);
+  background-attachment: fixed;
+  color:var(--text);
+  display:flex;flex-direction:column;
+}
+
+/* Subtle animated noise + grid */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 22px 22px, 22px 22px;
+  opacity:.35;
+}
+@media (prefers-reduced-motion: no-preference){
+  body::after{
+    content:""; position:fixed; inset:-20%;
+    background: radial-gradient(40% 30% at 60% 20%, rgba(34,197,94,.25), transparent 60%),
+                radial-gradient(35% 25% at 20% 80%, rgba(13,110,253,.25), transparent 60%);
+    filter: blur(70px); animation: float 18s ease-in-out infinite alternate;
+    pointer-events:none; opacity:.55;
+  }
+  @keyframes float{
+    from{ transform: translateY(-10px) scale(1); }
+    to  { transform: translateY(10px)  scale(1.03); }
+  }
+}
+
+/* ===== LAYOUT ===== */
+.container-xl{max-width:1200px}
+header{
+  position: sticky; top:0; z-index:20;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background:linear-gradient(to bottom, var(--surface), transparent);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{padding:.8rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem;}
+.brand{
+  display:flex; align-items:center; gap:.6rem; margin:0;
+  font-size:1.15rem; font-weight:800; letter-spacing:.2px;
+}
+.brand .logo{
+  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
+  background: conic-gradient(from 210deg, #16a34a, #0ea5e9, #22c55e);
+  color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+}
+.brand .title{
+  background:linear-gradient(90deg, var(--text) 0%, var(--muted) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* Theme toggle + user chip */
+.theme-toggle{border:none;background:var(--card-bg);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text); box-shadow:var(--shadow); transition: transform .15s ease}
+.theme-toggle:active{transform:scale(.96)}
+.header-right{display:flex;align-items:center;gap:.75rem;}
+.user-chip{
+  display:flex;align-items:center;gap:.6rem;
+  background:var(--card-bg);border:1px solid var(--border);
+  border-radius:999px;padding:.35rem .6rem; box-shadow:var(--shadow);
+}
+.avatar-sm{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#16a34a,#22d3ee);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.8rem;position:relative;user-select:none;
+}
+.avatar-sm .status-dot{
+  position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--card-bg);background:#22c55e;
+}
+.user-info{display:flex;flex-direction:column;line-height:1}
+.user-name{font-size:.85rem;font-weight:700}
+.user-role{font-size:.7rem;opacity:.9;padding:.15rem .45rem;border-radius:999px;background:linear-gradient(135deg,rgba(13,110,253,.12),rgba(16,185,129,.12));border:1px solid var(--border)}
+
+/* ===== WIZARD WRAPPER ===== */
+#wizardOverlay{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  padding:2.2rem 1rem 1rem; flex:1;
+}
+.wizard-panel{
+  width:100%; max-width:1100px;
+  background:var(--card-bg); border:1px solid var(--border);
+  border-radius:28px; padding:1.5rem 1.75rem;
+  box-shadow: var(--shadow);
+}
+
+/* Stepper */
+.stepper{
+  display:flex; align-items:center; gap:.75rem; margin-bottom:1rem;
+}
+.stepper .dot{
+  width:34px;height:34px;border-radius:10px; display:grid; place-items:center;
+  background:var(--surface); border:1px solid var(--border); font-weight:700; color:var(--muted);
+  transition:.2s;
+}
+.stepper .dot.active{ background: linear-gradient(135deg, var(--primary), var(--accent)); color:#fff; border-color: transparent; box-shadow: var(--ring); }
+.stepper .bar{ flex:1; height:6px; border-radius:999px; background:linear-gradient(to right, var(--surface), transparent); position:relative; overflow:hidden }
+.stepper .bar .fill{ position:absolute; inset:0; width:0%; background:linear-gradient(90deg, var(--primary), var(--accent)); border-radius:inherit; transition: width .35s ease; }
+
+/* Steps */
+.wizard-step{display:none;flex-direction:column;gap:1rem; animation: fade .25s ease}
+.wizard-step.active{display:flex}
+.step-title{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:.55rem;}
+.step-title i{opacity:.9}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.skip-link{cursor:pointer;text-decoration:underline;font-size:.85rem;}
+.wizard-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.25rem;}
+
+/* Role Cards */
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+.role-card{
+  position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--border);
+  aspect-ratio:4/3;cursor:pointer;isolation:isolate;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  background:#0b1220;
+}
+.role-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.role-media{
+  position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(1.05) contrast(1.05);
+  transform:scale(1.02);transition:transform .25s ease;
+}
+.role-card:hover .role-media{transform:scale(1.07)}
+.role-shade{ position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.15)) }
+.role-content{
+  position:absolute;left:14px;right:14px;bottom:12px;z-index:2;color:#fff;
+  display:flex;align-items:center;gap:.6rem;
+}
+.role-icon{
+  width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,.08));backdrop-filter:blur(2px);
+  border:1px solid rgba(255,255,255,.3);
+}
+.role-name{font-weight:800;margin:0;line-height:1}
+.role-sub{font-size:.78rem;opacity:.95;margin:0}
+.role-check{
+  position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;display:none;align-items:center;justify-content:center;
+}
+.role-card.selected{outline:2px solid var(--primary);box-shadow:var(--shadow)}
+.role-card.selected .role-check{display:flex}
+
+/* ===== CHAT ===== */
+.chat-wrapper{max-width:1100px;width:100%;margin:0 auto 1rem;flex:1;display:none;flex-direction:column;padding:0 1rem 1rem;}
+.chat-card{
+  display:flex;flex-direction:column;flex:1;border:1px solid var(--border);border-radius:24px;background:var(--card-bg);
+  box-shadow:var(--shadow);overflow:hidden;
+  position:relative;
+}
+/* Decorative ring (compatible) */
+.chat-card::before{
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:24px;
+  box-shadow: 0 0 0 2px rgba(13,110,253,.2), 0 0 0 6px rgba(34,197,94,.08);
+}
+
+#chat{flex:1;overflow-y:auto;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.8rem;}
+#chat::-webkit-scrollbar{width:8px} #chat::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+[data-theme="dark"] #chat::-webkit-scrollbar-thumb{background:#475569}
+
+.message-row{display:flex;gap:.75rem;align-items:flex-start;animation:fade .25s ease}
+.message-row.user{flex-direction:row-reverse}
+.avatar{width:40px;height:40px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem; box-shadow: var(--shadow) }
+.message-bubble{
+  max-width:700px;padding:.8rem 1rem;border-radius:16px;line-height:1.5;font-size:.96rem;background:#f8fafc;color:var(--text);white-space:pre-wrap;
+  border:1px solid var(--border);
+}
+.message-row.user .message-bubble{background:linear-gradient(135deg,rgba(13,110,253,.95),rgba(34,197,94,.95));color:#fff;border-color:transparent}
+[data-theme="dark"] .message-bubble{background:#102033;color:#dbeafe}
+.timestamp{font-size:.68rem;opacity:.65;margin-top:.25rem;text-align:right}
+#inputArea{border-top:1px solid var(--border);padding:.75rem 1rem;background:linear-gradient(to top,rgba(255,255,255,.6),transparent)}
+[data-theme="dark"] #inputArea{background:linear-gradient(to top,rgba(15,23,42,.7),transparent)}
+.input-group-area{
+  display:flex;flex:1;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:.5rem .75rem;gap:.5rem;flex-wrap:wrap;
+}
+textarea#textInput{border:none;background:transparent;resize:none;flex:1;outline:none;max-height:150px;padding:0}
+.action-btn{border:none;background:var(--primary);color:#fff;border-radius:12px;width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition: transform .1s ease, filter .2s}
+.action-btn:hover{filter:brightness(1.07)} .action-btn:active{transform:translateY(1px)}
+.action-btn.danger{background:#dc3545}
+.action-btn:disabled{opacity:.5;cursor:not-allowed}
+.dropzone{border:2px dashed var(--border);border-radius:12px;padding:.45rem .65rem;display:flex;align-items:center;gap:.5rem;font-size:.78rem;cursor:pointer;background:rgba(0,0,0,.02)}
+.dropzone.dragover{background:rgba(13,110,253,.08);border-color:var(--primary)}
+.preview{display:flex;align-items:center;gap:.5rem;background:rgba(0,0,0,.05);border-radius:12px;padding:.25rem .5rem;font-size:.75rem}
+[data-theme="dark"] .preview{background:rgba(255,255,255,.08)}
+.preview img{max-width:42px;max-height:42px;border-radius:8px;object-fit:cover}
+.preview button{border:none;background:transparent;color:#ef4444;cursor:pointer}
+
+/* Prompt chips */
+.suggestions{display:flex; gap:.5rem; flex-wrap:wrap; margin: .4rem 0 0}
+.suggestions .chip{
+  padding:.35rem .6rem; border:1px dashed var(--border); background:var(--surface); border-radius:999px; font-size:.78rem; cursor:pointer;
+}
+.suggestions .chip:hover{border-style:solid}
+
+footer{text-align:center;font-size:.75rem;padding:.75rem 0 1.25rem;opacity:.75}
+
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===== LOGIN OVERLAY ===== */
+#loginScreen{
+  position:fixed; inset:0; z-index:2000; display:grid; place-items:center; padding:1rem;
+  background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.45));
+  backdrop-filter: blur(10px);
+}
+.login-card{
+  width:100%; max-width:520px; border-radius:28px; border:1px solid var(--border);
+  background:linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.7));
+  padding:1.25rem 1.25rem 1rem; box-shadow: var(--shadow);
+}
+[data-theme="dark"] .login-card{
+  background:linear-gradient(135deg, rgba(17,24,39,.92), rgba(17,24,39,.7));
+}
+.login-head{ display:flex; align-items:center; gap:.8rem; margin-bottom:.75rem; }
+.login-icon{
+  width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+  background:conic-gradient(from 210deg, #16a34a, #0ea5e9, #22c55e); color:#fff;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);
+  font-size:1.2rem;
+}
+.login-title{ margin:0; font-size:1.15rem; font-weight:800; }
+.login-sub{ margin:0; font-size:.86rem; opacity:.85; }
+.login-actions{ display:flex; gap:.5rem; align-items:center; justify-content:flex-end; margin-top:1rem; }
+.login-error{ display:none; margin-top:.5rem; }
+.login-footer{ display:flex; align-items:center; justify-content:space-between; margin-top:.25rem; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="loginScreen" aria-modal="true" role="dialog" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="login-icon"><i class="fa-solid fa-leaf"></i></div>
+      <div>
+        <h2 id="loginTitle" class="login-title">Welcome to Plant Doctor</h2>
+        <p class="login-sub">Please sign in to continue.</p>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="loginUser">Username</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+        <input type="text" id="loginUser" class="form-control" placeholder="admin" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label" for="loginPass">Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+        <input type="password" id="loginPass" class="form-control" placeholder="••••••••" autocomplete="current-password">
+        <button class="btn btn-outline-secondary" type="button" id="togglePass" title="Show/Hide"><i class="fa-regular fa-eye"></i></button>
+      </div>
+      <div id="loginError" class="alert alert-danger login-error mb-0 py-2 px-3">
+        <i class="fa-solid fa-circle-exclamation me-1"></i> Incorrect username or password.
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="rememberLogin">
+        <label class="form-check-label" for="rememberLogin">Remember me</label>
+      </div>
+      <div class="login-actions">
+        <button id="loginBtn" class="btn btn-primary">
+          <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Sign in
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="container-xl header-inner">
+    <h1 class="brand">
+      <span class="logo"><i class="fa-solid fa-leaf"></i></span>
+      <span class="title">Plant Doctor</span>
+    </h1>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+
+      <!-- Logged-in user -->
+      <div class="user-chip" id="userChip" role="status" aria-label="Utilisateur connecté: Mhamed BOUGUERRA">
+        <div class="avatar-sm" id="userAvatar">MB<span class="status-dot" aria-hidden="true"></span></div>
+        <div class="user-info">
+          <span class="user-name" id="userName">Mhamed BOUGUERRA</span>
+          <span class="user-role" id="userRoleBadge">Utilisateur connecté</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- WIZARD -->
+<div id="wizardOverlay">
+  <div class="wizard-panel container-xl">
+    <!-- Stepper -->
+    <div class="stepper" aria-hidden="true">
+      <div class="dot" data-step-dot="1">1</div>
+      <div class="bar"><div class="fill" id="stepFill"></div></div>
+      <div class="dot" data-step-dot="2">2</div>
+      <div class="bar d-none d-md-block"></div>
+      <div class="dot" data-step-dot="3">3</div>
+      <div class="bar d-none d-md-block"></div>
+      <div class="dot" data-step-dot="4">4</div>
+    </div>
+
+    <!-- STEP 1: ROLE -->
+    <div class="wizard-step active" data-step="1">
+      <div class="step-title"><i class="fa-solid fa-user-shield"></i> Choisissez votre rôle</div>
+      <p class="mb-2 text-muted">Sélectionnez votre rôle pour personnaliser l’assistant. Vous passerez automatiquement à l’étape suivante.</p>
+
+      <div class="role-grid" id="roleGrid">
+        <!-- Agriculteur -->
+        <div class="role-card" data-role="Agriculteur" aria-label="Agriculteur" tabindex="0">
+          <div class="role-media" style="background-image:url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?q=80&w=1200&auto=format&fit=crop');"></div>
+          <div class="role-shade"></div>
+          <div class="role-check"><i class="fa-solid fa-check"></i></div>
+          <div class="role-content">
+            <div class="role-icon"><i class="fa-solid fa-tractor"></i></div>
+            <div>
+              <p class="role-name">Agriculteur</p>
+              <p class="role-sub">Production & terrain</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent d'assistance -->
+        <div class="role-card" data-role="Agent d'assistance" aria-label="Agent d'assistance" tabindex="0">
+          <div class="role-media" style="background-image:url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1200&auto=format&fit=crop');"></div>
+          <div class="role-shade"></div>
+          <div class="role-check"><i class="fa-solid fa-check"></i></div>
+          <div class="role-content">
+            <div class="role-icon"><i class="fa-solid fa-headset"></i></div>
+            <div>
+              <p class="role-name">Agent d'assistance</p>
+              <p class="role-sub">Support & suivi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent de vulgarisation -->
+        <div class="role-card" data-role="Agent de vulgarisation" aria-label="Agent de vulgarisation" tabindex="0">
+          <div class="role-media" style="background-image:url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=1200&auto=format&fit=crop');"></div>
+          <div class="role-shade"></div>
+          <div class="role-check"><i class="fa-solid fa-check"></i></div>
+          <div class="role-content">
+            <div class="role-icon"><i class="fa-solid fa-bullhorn"></i></div>
+            <div>
+              <p class="role-name">Agent de vulgarisation</p>
+              <p class="role-sub">Sensibilisation</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conseiller agricole -->
+        <div class="role-card" data-role="Conseiller agricole" aria-label="Conseiller agricole" tabindex="0">
+          <div class="role-media" style="background-image:url('https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200&auto=format&fit=crop');"></div>
+          <div class="role-shade"></div>
+          <div class="role-check"><i class="fa-solid fa-check"></i></div>
+          <div class="role-content">
+            <div class="role-icon"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+              <p class="role-name">Conseiller agricole</p>
+              <p class="role-sub">Conseil & stratégie</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expert -->
+        <div class="role-card" data-role="Expert" aria-label="Expert" tabindex="0">
+          <div class="role-media" style="background-image:url('https://images.unsplash.com/photo-1451188502541-13943edb6acb?q=80&w=1200&auto=format&fit=crop');"></div>
+          <div class="role-shade"></div>
+          <div class="role-check"><i class="fa-solid fa-check"></i></div>
+          <div class="role-content">
+            <div class="role-icon"><i class="fa-solid fa-flask"></i></div>
+            <div>
+              <p class="role-name">Expert</p>
+              <p class="role-sub">Diagnostic avancé</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <span class="text-muted small">Step 1 of 4</span>
+        <button id="toPlantStep" class="btn btn-primary" disabled>Next <i class="fa-solid fa-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 2: PLANT -->
+    <div class="wizard-step" data-step="2">
+      <div class="step-title"><i class="fa-solid fa-seedling"></i> Welcome! Choose a plant</div>
+      <p class="mb-2 text-muted">Select a plant to begin. Then you can enter 3 optional parameters for a more precise diagnosis.</p>
+
+      <div class="mb-3">
+        <label for="plantSelect" class="form-label fw-semibold">Plant category – first choice</label>
+        <select id="plantSelect" class="form-select">
+          <option value="" selected disabled>— choose a plant —</option>
+          <option value="Durum Wheat">Durum Wheat</option>
+          <option value="Barley">Barley</option>
+          <option value="Maize (Corn)">Maize (Corn)</option>
+          <option value="Chickpeas">Chickpeas</option>
+          <option value="Fava Beans">Fava Beans</option>
+          <option value="Olives">Olives</option>
+          <option value="Date Palm">Date Palm</option>
+          <option value="Citrus Fruits">Citrus Fruits (Oranges, Lemons, Mandarins)</option>
+          <option value="Grapes">Grapes</option>
+          <option value="Tomatoes">Tomatoes</option>
+          <option value="Potatoes">Potatoes</option>
+          <option value="Onions & Garlic">Onions & Garlic</option>
+        </select>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="btn btn-outline-secondary" id="backToRole"><i class="fa-solid fa-arrow-left me-1"></i>Back</button>
+        <div>
+          <span class="text-muted small me-3">Step 2 of 4</span>
+          <button id="btnNextPlant" class="btn btn-primary" disabled>Next <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: OPTIONAL DATA -->
+    <div class="wizard-step" data-step="3">
+      <div class="step-title"><i class="fa-solid fa-clipboard-list"></i> Enter optional data</div>
+      <p class="mb-1 text-muted">You can fill these 3 values or <strong>Skip</strong>.</p>
+      <form id="plantForm" class="form-grid">
+        <div>
+          <label class="form-label">growth_stage</label>
+          <input type="text" name="growth_stage" class="form-control" placeholder="e.g. seedling, flowering"/>
+        </div>
+        <div>
+          <label class="form-label">air_temperature (°C)</label>
+          <input type="number" name="air_temperature" step="0.1" class="form-control" placeholder="e.g. 24"/>
+        </div>
+        <div>
+          <label class="form-label">humidity (%)</label>
+          <input type="number" name="humidity" step="1" class="form-control" placeholder="e.g. 60"/>
+        </div>
+      </form>
+      <div class="wizard-footer">
+        <button class="btn btn-outline-secondary" id="backStep2"><i class="fa-solid fa-arrow-left me-1"></i>Back</button>
+        <div class="d-flex align-items-center gap-3">
+          <span class="skip-link" id="skipForm">Skip</span>
+          <button id="toStep3" class="btn btn-primary">Continue <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+      <span class="text-muted small">Step 3 of 4</span>
+    </div>
+
+    <!-- STEP 4: READY -->
+    <div class="wizard-step" data-step="4">
+      <div class="step-title"><i class="fa-solid fa-comments"></i> Ready!</div>
+      <p class="mb-2 text-muted">We prepared your assistant. Click below to start.</p>
+      <div class="alert alert-info small mb-3" id="summaryBox"></div>
+      <div class="wizard-footer">
+        <button id="startChatBtn" class="btn btn-success btn-lg"><i class="fa-solid fa-play me-1"></i> Start Chat</button>
+        <span class="text-muted small">Step 4 of 4</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-wrapper" id="chatWrapper">
+  <div class="chat-card">
+    <div id="chat" aria-live="polite"></div>
+    <div id="inputArea">
+      <div class="input-group-area">
+        <div id="uploadZone" class="dropzone" tabindex="0"><i class="fa-solid fa-image"></i><span id="uploadText">Image</span>
+          <input type="file" id="imageInput" accept="image/*" hidden>
+        </div>
+        <div id="imagePreview" class="preview d-none"></div>
+
+        <textarea id="textInput" rows="1" placeholder="Type your message..."></textarea>
+        <button class="action-btn" id="recordBtn" title="Record audio"><i class="fa-solid fa-microphone"></i></button>
+        <button class="action-btn" id="sendBtn" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <span class="chip" data-prompt="Leaves have brown spots and curling. What could it be?">Brown spots & curling</span>
+        <span class="chip" data-prompt="Suggest preventive measures for olive peacock spot.">Preventive measures</span>
+        <span class="chip" data-prompt="Given humidity 80% and temp 26°C, what should I monitor?">What to monitor</span>
+        <span class="chip" data-prompt="Fertilizer schedule suggestions for tomatoes in flowering stage.">Fertilizer schedule</span>
+      </div>
+      <small class="text-muted d-block mt-2">Press <strong>Enter</strong> to send • <strong>Shift+Enter</strong> for a new line • Context & optional image will be sent to the analysis API.</small>
+    </div>
+  </div>
+</div>
+
+<footer>&copy; 2025 – OSS Plant Doctor Chatbot – Created by Mhamed BOUGUERRA</footer>
+
+<!-- SCRIPTS -->
+<script>
+/* ========= GENERAL HELPERS ========= */
+const WORD_DELAY = 25;
+const themeToggle = document.getElementById('themeToggle');
+
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  themeToggle.innerHTML = t==='dark'
+    ? '<i class="fa-solid fa-sun"></i>'
+    : '<i class="fa-solid fa-moon"></i>';
+}
+setTheme(localStorage.getItem('plant-theme') || 'light');
+themeToggle.onclick = () => {
+  const t = document.documentElement.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+  localStorage.setItem('plant-theme',t); setTheme(t);
+};
+
+/* ========= USER BADGE ========= */
+const currentUser = { name: "Mhamed BOUGUERRA" };
+document.getElementById('userName').textContent = currentUser.name;
+const initials = currentUser.name.split(/\s+/).map(n=>n[0]).slice(0,2).join('').toUpperCase();
+document.getElementById('userAvatar').firstChild.nodeValue = initials;
+
+/* ========= LOGIN LOGIC ========= */
+const loginScreen = document.getElementById('loginScreen');
+const loginUser = document.getElementById('loginUser');
+const loginPass = document.getElementById('loginPass');
+const loginBtn  = document.getElementById('loginBtn');
+const loginErr  = document.getElementById('loginError');
+const remCb     = document.getElementById('rememberLogin');
+const togglePass= document.getElementById('togglePass');
+
+togglePass.onclick = ()=>{
+  const isPwd = loginPass.type === 'password';
+  loginPass.type = isPwd ? 'text' : 'password';
+  togglePass.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+};
+function hideLogin(){
+  loginScreen.style.opacity = 1;
+  loginScreen.style.transition = 'opacity .2s ease';
+  requestAnimationFrame(()=> loginScreen.style.opacity = 0);
+  setTimeout(()=> loginScreen.style.display = 'none', 220);
+}
+function attemptLogin(){
+  const u = loginUser.value.trim();
+  const p = loginPass.value.trim();
+  if(u === 'admin' && p === 'test123'){
+    loginErr.style.display = 'none';
+    if(remCb.checked) localStorage.setItem('pd-auth','1');
+    hideLogin();
+  }else{
+    loginErr.style.display = 'block';
+  }
+}
+loginBtn.onclick = attemptLogin;
+loginUser.addEventListener('keydown', e=>{ if(e.key==='Enter') attemptLogin(); });
+loginPass.addEventListener('keydown', e=>{ if(e.key==='Enter') attemptLogin(); });
+
+if(localStorage.getItem('pd-auth') === '1'){
+  loginScreen.style.display = 'none';
+} else {
+  setTimeout(()=> loginUser.focus(), 60);
+}
+
+/* ========= WIZARD LOGIC ========= */
+const steps = [...document.querySelectorAll('.wizard-step')];
+const stepDots = document.querySelectorAll('[data-step-dot]');
+const stepFill = document.getElementById('stepFill');
+
+function setStepper(n){
+  stepDots.forEach(d => d.classList.toggle('active', +d.dataset.stepDot <= n));
+  const percent = ((n-1) / (4-1)) * 100; // 4 steps
+  stepFill.style.width = percent + '%';
+}
+function showStep(n){
+  steps.forEach(s=>s.classList.toggle('active', s.dataset.step==n));
+  setStepper(+n);
+}
+setStepper(1);
+
+let selectedRole = null;
+let selectedPlant = null;
+let formDataObj   = {};
+
+const userRoleBadge = document.getElementById('userRoleBadge');
+
+/* ====== SESSION (AUTO) ====== */
+let sessionId = localStorage.getItem('plant-session-id') || null;
+
+function generateSessionIfNeeded(trigger=''){
+  if (!sessionId) {
+    if (crypto && crypto.randomUUID) {
+      sessionId = crypto.randomUUID();
+    } else {
+      // Fallback UUID v4
+      sessionId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
+        const r = Math.random()*16|0, v = c === 'x' ? r : (r&0x3|0x8);
+        return v.toString(16);
+      });
+    }
+    localStorage.setItem('plant-session-id', sessionId);
+    // console.log('Session generated', trigger, sessionId);
+  }
+}
+
+/* ---- Step 1: Role selection ---- */
+const roleGrid = document.getElementById('roleGrid');
+const toPlantStep = document.getElementById('toPlantStep');
+
+function setSelectedRole(role){
+  selectedRole = role;
+  [...roleGrid.querySelectorAll('.role-card')].forEach(c=>{
+    c.classList.toggle('selected', c.dataset.role === role);
+  });
+  userRoleBadge.textContent = role;
+  toPlantStep.disabled = false;
+  setTimeout(()=> showStep(2), 280);
+}
+
+roleGrid.addEventListener('click', (e)=>{
+  const card = e.target.closest('.role-card');
+  if(!card) return;
+  setSelectedRole(card.dataset.role);
+});
+roleGrid.addEventListener('keydown', (e)=>{
+  if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('role-card')){
+    e.preventDefault();
+    setSelectedRole(e.target.dataset.role);
+  }
+});
+toPlantStep.onclick = ()=> showStep(2);
+
+/* ---- Step 2: Plant selection ---- */
+const plantSelect = document.getElementById('plantSelect');
+const btnNextPlant = document.getElementById('btnNextPlant');
+document.getElementById('backToRole').onclick = () => showStep(1);
+
+const plantInfo={
+  "Durum Wheat":{name:"Durum Wheat",latin:"Triticum durum"},
+  "Barley":{name:"Barley",latin:"Hordeum vulgare"},
+  "Maize (Corn)":{name:"Maize (Corn)",latin:"Zea mays"},
+  "Chickpeas":{name:"Chickpeas",latin:"Cicer arietinum"},
+  "Fava Beans":{name:"Fava Beans",latin:"Vicia faba"},
+  "Olives":{name:"Olives",latin:"Olea europaea"},
+  "Date Palm":{name:"Date Palm",latin:"Phoenix dactylifera"},
+  "Citrus Fruits":{name:"Citrus Fruits",latin:"Citrus spp."},
+  "Grapes":{name:"Grapes",latin:"Vitis vinifera"},
+  "Tomatoes":{name:"Tomatoes",latin:"Solanum lycopersicum"},
+  "Potatoes":{name:"Potatoes",latin:"Solanum tuberosum"},
+  "Onions & Garlic":{name:"Onions & Garlic",latin:"Allium cepa & Allium sativum"}
+};
+plantSelect.addEventListener('change',function(){
+  if(this.value){
+    selectedPlant = plantInfo[this.value];
+    btnNextPlant.disabled = false;
+    // GENERATE SESSION ASAP after choosing category
+    generateSessionIfNeeded('plant-select');
+  }else{
+    selectedPlant = null;
+    btnNextPlant.disabled = true;
+  }
+});
+btnNextPlant.onclick = () => { generateSessionIfNeeded('next-from-plant'); showStep(3); };
+
+/* ---- Step 3: Optional data ---- */
+document.getElementById('backStep2').onclick = () => showStep(2);
+document.getElementById('skipForm').onclick = () => {
+  formDataObj = {}; prepareSummary(); showStep(4);
+};
+document.getElementById('toStep3').onclick = e=>{
+  e.preventDefault();
+  const fd = new FormData(document.getElementById('plantForm'));
+  formDataObj = {}; fd.forEach((v,k)=>{ if(v) formDataObj[k]=v; });
+  prepareSummary(); showStep(4);
+};
+
+function prepareSummary(){
+  const s = document.getElementById('summaryBox');
+  let html = `
+    <strong>Role:</strong> ${selectedRole || '—'}<br>
+    <strong>Plant:</strong> ${selectedPlant?.name||'Unknown'} <em>(${selectedPlant?.latin||'n/a'})</em><br>
+  `;
+  if(Object.keys(formDataObj).length){
+    const params = Object.entries(formDataObj).map(([k,v])=>`${k}=${v}`).join(' | ');
+    html += `<strong>Parameters:</strong> ${params}`;
+  }else{
+    html += '<em>No parameters provided.</em>';
+  }
+  s.innerHTML = html;
+}
+
+/* ========= CHAT ========= */
+const chat       = document.getElementById('chat');
+const textInput  = document.getElementById('textInput');
+const sendBtn    = document.getElementById('sendBtn');
+const recordBtn  = document.getElementById('recordBtn');
+const imageInput = document.getElementById('imageInput');
+const uploadZone = document.getElementById('uploadZone');
+const preview    = document.getElementById('imagePreview');
+const uploadText = document.getElementById('uploadText');
+const suggestions = document.getElementById('suggestions');
+
+let mediaRecorder=null, audioChunks=[];
+
+/* ---- word-by-word typewriter ---- */
+function typeWords(targetEl, fullText, onDone){
+  const parts = fullText.split(/(\s+)/);
+  let idx = 0;
+  const timer = setInterval(()=>{
+    targetEl.innerHTML += parts[idx] || '';
+    idx++;
+    chat.scrollTop = chat.scrollHeight;
+    if(idx >= parts.length){
+      clearInterval(timer);
+      if(onDone) onDone();
+    }
+  }, WORD_DELAY);
+}
+
+/* ---- add message to chat ---- */
+function timeNow(){ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+function addMsg({text='',sender='bot',thinking=false,imageURL=null}){
+  const row    = document.createElement('div'); row.className = 'message-row ' + sender;
+  const avatar = document.createElement('div'); avatar.className='avatar'; avatar.textContent = sender==='user' ? 'Me' : 'AI';
+  if(sender==='bot') avatar.style.background = 'linear-gradient(135deg,#6366f1,#0ea5e9)';
+  const bubble = document.createElement('div'); bubble.className='message-bubble';
+
+  if(thinking){
+    bubble.innerHTML = '<div class="thinking"><div class="spinner-border spinner-border-sm"></div><span class="ms-2">Processing…</span></div>';
+  }else{
+    const contentSpan = document.createElement('span');
+    bubble.appendChild(contentSpan);
+
+    if(imageURL){
+      const img=document.createElement('img');
+      img.src=imageURL; img.alt='uploaded image';
+      img.style.cssText='max-width:220px;display:block;border-radius:12px;margin-bottom:6px;';
+      bubble.insertBefore(img, contentSpan);
+    }
+
+    const ts = document.createElement('div'); ts.className='timestamp'; ts.textContent=timeNow(); ts.style.display='none';
+    bubble.appendChild(ts);
+
+    if(text){
+      typeWords(contentSpan, text.replace(/\n/g,'<br>'), ()=>{ ts.style.display='block'; });
+    }else{
+      ts.style.display='block';
+    }
+  }
+
+  row.append(avatar,bubble); chat.appendChild(row); chat.scrollTop=chat.scrollHeight;
+  return row;
+}
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,150)+'px'; }
+textInput.addEventListener('input',()=>autoResize(textInput));
+
+function initialBotContext(){
+  const ctx = [
+    `Role: **${selectedRole||'—'}**.`,
+    `You selected **${selectedPlant?.name||'Unknown'}** (${selectedPlant?.latin||'n/a'}).`,
+    Object.keys(formDataObj).length
+      ? `Parameters: ${Object.entries(formDataObj).map(([k,v])=>k+'='+v).join(', ')}`
+      : 'No extra parameters provided.',
+    'Describe your issue or upload an image to begin diagnosis.'
+  ].join('\n\n');
+  addMsg({text:ctx,sender:'bot'});
+}
+
+function proceedToChat(){
+  document.getElementById('wizardOverlay').style.display = 'none';
+  document.getElementById('chatWrapper').style.display   = 'flex';
+  initialBotContext();
+}
+
+document.getElementById('startChatBtn').onclick = ()=>{
+  generateSessionIfNeeded('start-chat');
+  proceedToChat();
+};
+
+/* ---- IMAGE UPLOAD ---- */
+function clearChatImage(){ imageInput.value=''; preview.classList.add('d-none'); preview.innerHTML=''; uploadText.textContent='Image'; }
+uploadZone.onclick=()=>imageInput.click();
+uploadZone.addEventListener('dragover',e=>{e.preventDefault(); uploadZone.classList.add('dragover');});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop',e=>{
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  const file=e.dataTransfer.files[0];
+  if(file&&file.type.startsWith('image/')){ imageInput.files=e.dataTransfer.files; showPreview(file); }
+});
+function showPreview(file){
+  const url=URL.createObjectURL(file);
+  preview.classList.remove('d-none');
+  preview.innerHTML=`<img src="${url}" alt="preview"><span>${file.name}</span><button type="button" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>`;
+  preview.querySelector('button').onclick=clearChatImage;
+  uploadText.textContent='Change';
+}
+imageInput.addEventListener('change',()=>{const f=imageInput.files[0]; if(f) showPreview(f);});
+
+/* ---- AUDIO ---- */
+recordBtn.onclick=async()=>{
+  if(!mediaRecorder||mediaRecorder.state==='inactive'){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      mediaRecorder=new MediaRecorder(stream); audioChunks=[];
+      mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+      mediaRecorder.onstop=async()=>{
+        const blob=new Blob(audioChunks,{type:'audio/webm'});
+        const fd=new FormData(); fd.append('file',blob,'voice.webm');
+        textInput.value='Transcribing…'; autoResize(textInput);
+        try{
+          const r=await fetch('/api/audio/transcribe',{method:'POST',body:fd});
+          const data=await r.json();
+          textInput.value=data.success?data.transcription:'❌ '+(data.error||'Transcription error'); autoResize(textInput);
+        }catch{ textInput.value='❌ API error'; }
+      };
+      mediaRecorder.start(); recordBtn.classList.add('danger');
+    }catch{ alert('Microphone permission denied.'); }
+  }else if(mediaRecorder.state==='recording'){ mediaRecorder.stop(); recordBtn.classList.remove('danger'); }
+};
+
+/* ---- SEND ---- */
+const currentUserName = "mhamed";
+
+async function sendMessage(){
+  const text=textInput.value.trim();
+  const file=imageInput.files[0];
+  if(!text && !file) return;
+
+  const previewURL=file?URL.createObjectURL(file):null;
+  addMsg({text:text||'📷 Image uploaded', sender:'user', imageURL:previewURL});
+  textInput.value=''; autoResize(textInput);
+
+  const thinkingRow = addMsg({sender:'bot',thinking:true});
+
+  const fd=new FormData();
+  if(text) fd.append('context_text', text);
+  if(file) fd.append('image_file', file);
+  fd.append('role', selectedRole || '');
+  fd.append('crop_type', selectedPlant?.name || '');
+  fd.append('growth_stage', formDataObj?.growth_stage || '');
+  fd.append('air_temperature', formDataObj?.air_temperature ?? '');
+  fd.append('humidity', formDataObj?.humidity ?? '');
+  generateSessionIfNeeded('send'); // ensure we always have one
+  fd.append('session_id', sessionId);
+  fd.append('user_name', currentUserName);
+  clearChatImage();
+
+  try{
+    const res=await fetch('/api/chatbot/analyzer',{method:'POST',body:fd});
+    const data=await res.json();
+    thinkingRow.remove();
+
+    if(data.success){
+      // If server prefers its own session id, adopt it and persist
+      if(data.session_id && data.session_id !== sessionId){
+        sessionId = data.session_id;
+        localStorage.setItem('plant-session-id', sessionId);
+      }
+      addMsg({text:data.analysis, sender:'bot'});
+    }else{
+      addMsg({text:'❌ Error: '+(data.detail||'Unknown error'), sender:'bot'});
+    }
+  }catch{
+    thinkingRow.remove(); addMsg({text:'❌ Server error', sender:'bot'});
+  }
+}
+sendBtn.onclick=sendMessage;
+textInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+
+/* ---- Prompt chips fill the textarea ---- */
+suggestions?.addEventListener('click', (e)=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  textInput.value = chip.dataset.prompt || '';
+  textInput.focus();
+  autoResize(textInput);
+});
+</script>
+
+</body>
+</html>

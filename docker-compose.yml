@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    image: oss-chatbot-backend:${TAG}
+    container_name: oss-chatbot-backend-${TAG}
+    restart: always
+    ports:
+      - "${BACKEND_PORT}:5000"
+    environment:
+      - PORT=5000
+      - DATABASE_URL=postgresql://postgres:postgres@oss-chatbot-postgres:5435/oss-chatbot-db
+    depends_on:
+      - postgres
+    networks:
+      - oss-chatbot-net
+    command: yarn start:prod
+
+
+  postgres:
+    image: postgres:15
+    container_name: oss-chatbot-postgres-${TAG}
+    restart: always
+    ports:
+      - "6435:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: oss-chatbot-db
+    volumes:
+      - pgdata-oss-chatbot-intern:/var/lib/postgresql/data
+    networks:
+      - oss-chatbot-net
+  
+  frontend:
+    build: 
+      context: ./front-office
+      dockerfile: Dockerfile
+    image: oss-chatbot-frontend:${TAG}
+    container_name: oss-chatbot-frontend-${TAG}
+    ports:
+      - "${FRONTEND_PORT}:4028"
+    restart: always
+    networks:
+      - oss-chatbot-net
+
+volumes:
+  pgdata-oss-chatbot-intern:
+networks:
+  oss-chatbot-net:
+    driver: bridge

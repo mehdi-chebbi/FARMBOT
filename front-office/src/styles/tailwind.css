@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Global Colors */
+    --global-bg-1: #2563eb;
+    --global-bg-2: #dbeafe;
+    --global-bg-3: #f3f4f6;
+    --global-bg-4: #f9fafb;
+    --global-bg-5: #fbbf24;
+    --global-bg-6: #ffffff;
+    --global-bg-7: #eff6ff;
+    --global-text-1: #000000;
+    --global-text-2: #111826;
+    --global-text-3: #111827;
+    --global-text-4: #1f2937;
+    --global-text-5: #374151;
+    --global-text-6: #ff3737;
+    --global-text-7: #ffffff;
+    --global-text-8: #646464;
+
+    /* EditText Colors */
+    --edittext-text-1: #6b7280;
+
+    /* Primary Colors */
+    --primary-background: #2563eb;
+    --primary-foreground: #ffffff;
+    --primary-light: #3b82f6;
+    --primary-dark: #1d4ed8;
+
+    /* Secondary Colors */
+    --secondary-background: #ffffff;
+    --secondary-foreground: #333333;
+    --secondary-light: #f8f9ff;
+    --secondary-dark: #222222;
+
+    /* Border Colors */
+    --border-primary: #d1d5db;
+    --border-secondary: #e5e7eb;
+    --border-light: #f3f4f6;
+    --border-dark: #6b7280;
+
+    /* Text Colors */
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --text-accent: #2563eb;
+
+    /* Background Colors */
+    --bg-main: #f9fafb;
+    --bg-card: #ffffff;
+    --bg-overlay: #f3f4f6;
+  }
+}
+
+@layer utilities {
+  /* Global */
+  .bg-global-1 {
+    background-color: var(--global-bg-1);
+  }
+  .bg-global-2 {
+    background-color: var(--global-bg-2);
+  }
+  .bg-global-3 {
+    background-color: var(--global-bg-3);
+  }
+  .bg-global-4 {
+    background-color: var(--global-bg-4);
+  }
+  .bg-global-5 {
+    background-color: var(--global-bg-5);
+  }
+  .bg-global-6 {
+    background-color: var(--global-bg-6);
+  }
+  .bg-global-7 {
+    background-color: var(--global-bg-7);
+  }
+  .text-global-1 {
+    color: var(--global-text-1);
+  }
+  .text-global-2 {
+    color: var(--global-text-2);
+  }
+  .text-global-3 {
+    color: var(--global-text-3);
+  }
+  .text-global-4 {
+    color: var(--global-text-4);
+  }
+  .text-global-5 {
+    color: var(--global-text-5);
+  }
+  .text-global-6 {
+    color: var(--global-text-6);
+  }
+  .text-global-7 {
+    color: var(--global-text-7);
+  }
+  .text-global-8 {
+    color: var(--global-text-8);
+  }
+
+  /* EditText */
+  .text-edittext-1 {
+    color: var(--edittext-text-1);
+  }
+}

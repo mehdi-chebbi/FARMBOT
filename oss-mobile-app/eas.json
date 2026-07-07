@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "version": ">= 16.18.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "MAPTILER_KEY": "LVjpNxTBzZ7xhmDIPA39"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "MAPTILER_KEY": "LVjpNxTBzZ7xhmDIPA39"
+      },
+      "node": "22.13.0"
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

@@ -1,0 +1,282 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  Farmer //Farm owner
+  Agronomist //Agricultural 
+  Consultant
+  Researcher
+  Admin
+  Other
+}
+
+model User {
+  userId                  Int                      @id @default(autoincrement())
+  email                   String?                  @unique
+  password                String
+  fullName                String
+  phoneNumber             String?                  @unique
+  profileImageUrl         String?
+  organization            String?
+  confirmationCode        String?
+  isConfirmed             Boolean                  @default(false)
+  createdAt               DateTime                 @default(now())
+  resetToken              String?
+  resetTokenExpiry        DateTime?
+  refreshToken             String?
+  role                    Role                     @default(Farmer)
+  conversation            Conversation[]
+  farms                   Farm[]
+  recommendationFeedbacks RecommendationFeedback[]
+}
+
+model Farm {
+  farmId          Int         @id @default(autoincrement())
+  farmName        String
+  farmDescription String?
+  farmArea        String? // in hectars
+  irrigationId    Int?
+  irrigation      Irrigation? @relation(fields: [irrigationId], references: [irrigationId])
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  smartIrregation Boolean     @default(false)
+  latitude        String?
+  longitude       String?
+  coordinates     String? // GeoJSON format
+  mapLink         String?
+  userId          Int
+  user            User        @relation(fields: [userId], references: [userId])
+
+  parcels         Parcel[]
+  alert           Alert[]
+  Conversation    Conversation[]
+  SatelliteImages SatelliteImages[]
+}
+
+model Parcel {
+  parcelId Int @id @default(autoincrement())
+  farmId   Int
+
+  farm             Farm               @relation(fields: [farmId], references: [farmId])
+  cropParcels      CropParcel[]
+  Prediction       Prediction[]
+  DiseaseDetection DiseaseDetection[]
+}
+
+model CropType {
+  cropId      Int           @id @default(autoincrement())
+  cropName    String        @unique
+  cropNameAr  String?       @unique
+  cropNameFr  String?       @unique
+  cropParcels CropParcel[]
+  DiseaseCrop DiseaseCrop[]
+}
+
+model CropParcel {
+  cropId         Int
+  parcelId       Int
+  plantingDate   DateTime
+  harvestingDate DateTime?
+
+  parcel Parcel   @relation(fields: [parcelId], references: [parcelId])
+  crop   CropType @relation(fields: [cropId], references: [cropId])
+
+  @@id([cropId, parcelId])
+}
+
+model Irrigation {
+  irrigationId     Int     @id @default(autoincrement())
+  irrigationName   String  @unique
+  irrigationNameAr String? @unique
+  irrigationNameFr String? @unique
+  description      String
+  descriptionAr    String?
+  descriptionFr    String?
+  Farm             Farm[]
+}
+
+model Disease {
+  diseaseId            Int           @id @default(autoincrement())
+  diseaseName          String        @unique
+  diseaseNameAr        String?       @unique
+  diseaseNameFr        String?       @unique
+  diseaseDescription   String
+  diseaseDescriptionAr String?
+  diseaseDescriptionFr String?
+  DiseaseCrop          DiseaseCrop[]
+}
+
+model FarmGoals {
+  goalId          Int    @id @default(autoincrement())
+  goalName        String @unique
+  goalDescription String
+}
+
+model Alert {
+  alertId   Int      @id @default(autoincrement())
+  farmId    Int
+  alertType String
+  message   String
+  severity  String // low, medium, high
+  createdAt DateTime @default(now())
+
+  farm Farm @relation(fields: [farmId], references: [farmId])
+}
+
+model Conversation {
+  conversationId Int @id @default(autoincrement())
+  userId         Int
+
+  title      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  farmId     Int
+  farm       Farm      @relation(fields: [farmId], references: [farmId])
+  messages   Message[]
+  User       User?     @relation(fields: [userId], references: [userId])
+  userUserId Int?
+}
+
+model Message {
+  messageId      Int         @id @default(autoincrement())
+  conversationId Int
+  sender         Sender
+  messageType    MessageType @default(text)
+  content        String?
+  mediaUrl       String?
+  createdAt      DateTime    @default(now())
+  reaction       REACTION    @default(NOTHING)
+
+  conversation Conversation @relation(fields: [conversationId], references: [conversationId])
+}
+
+model Prediction {
+  id             Int         @id @default(autoincrement())
+  parcelId       Int
+  parcel         Parcel      @relation(fields: [parcelId], references: [parcelId])
+  diseaseCropId  Int
+  deseaseCrop    DiseaseCrop @relation(fields: [diseaseCropId], references: [id])
+  predictionDate DateTime    @default(now())
+  stage          Stage
+  reaction       REACTION    @default(NOTHING)
+  temperature    Float
+  humidity       Float
+  irrigation     Boolean
+
+  @@unique([parcelId, diseaseCropId, predictionDate], name: "prediction_unique")
+}
+
+model Recommendation {
+  id                      Int                      @id @default(autoincrement())
+  diseaseCropId           Int
+  recommendationText      String
+  substanceId             Int
+  Substance               Substance                @relation(fields: [substanceId], references: [id])
+  dose                    Float
+  doseUnit                String?
+  tasks                   String
+  frequence               Int
+  diseaseCrop             DiseaseCrop              @relation(fields: [diseaseCropId], references: [id])
+  fileUrl                 String?
+  recommendationFeedbacks RecommendationFeedback[]
+}
+
+model RecommendationFeedback {
+  id               Int             @id @default(autoincrement())
+  reaction         REACTION        @default(NOTHING)
+  createdAt        DateTime        @default(now())
+  User             User?           @relation(fields: [userUserId], references: [userId])
+  userUserId       Int?
+  Recommendation   Recommendation? @relation(fields: [recommendationId], references: [id])
+  recommendationId Int?
+
+  @@unique([userUserId, recommendationId])
+}
+
+model Substance {
+  id             Int              @id @default(autoincrement())
+  substanceName  String
+  Recommendation Recommendation[]
+}
+
+model DiseaseCrop {
+  cropId           Int
+  stage            Stage
+  temperatureMin   Float
+  temperatureMax   Float
+  humidityMin      Float
+  humidityMax      Float
+  irrigation       Boolean
+  crop             CropType           @relation(fields: [cropId], references: [cropId])
+  diseaseId        Int
+  Disease          Disease            @relation(fields: [diseaseId], references: [diseaseId])
+  id               Int                @id @default(autoincrement())
+  Prediction       Prediction[]
+  Recommendation   Recommendation[]
+  DiseaseDetection DiseaseDetection[]
+
+  @@unique([cropId, diseaseId], name: "disease_crop_unique")
+}
+
+model DiseaseDetection {
+  parcelId      Int
+  parcel        Parcel      @relation(fields: [parcelId], references: [parcelId])
+  diseaseCropId Int
+  diseaseCrop   DiseaseCrop @relation(fields: [diseaseCropId], references: [id])
+  detectionDate DateTime    @default(now())
+  imageUrl      String
+
+  @@unique([parcelId, diseaseCropId, detectionDate], name: "disease_detection_unique")
+}
+
+model SatelliteImages {
+  id         Int       @id @default(autoincrement())
+  data       Json
+  polygon    Json?
+  polygon_id String?   @db.VarChar(255)
+  imageUrl   String
+  type       String
+  startDate  DateTime
+  endDate    DateTime
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  deleted_at DateTime? @db.Timestamp(0)
+  farmId     Int
+  farm       Farm      @relation(fields: [farmId], references: [farmId])
+}
+
+enum MessageType {
+  text
+  image
+  audio
+  file
+}
+
+enum Sender {
+  User
+  Bot
+}
+
+enum Stage {
+  init
+  grow
+  harvest
+  late
+}
+
+enum REACTION {
+  NOTHING
+  LIKE
+  DISLIKE
+}
