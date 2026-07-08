@@ -1,29 +1,27 @@
-# Stage 1: Build
-FROM node:21 AS builder
+# ── Stage 1: Build ──────────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+ARG REACT_APP_API_URL
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+ENV DISABLE_ESLINT_PLUGIN=true
 WORKDIR /app
 
-# Copier le package.json et installer les dépendances
-COPY package.json ./
-RUN yarn install
+ENV NODE_OPTIONS=--max-old-space-size=4096
 
-# Copier tout le reste du projet
+COPY package.json package-lock.json* ./
+RUN npm install
+
 COPY . .
+RUN npm run build
 
-# Builder le projet Vite
-# RUN yarn build
+# ── Stage 2: Serve with nginx ───────────────────────────────────
+FROM nginx:alpine
 
-# # Stage 2: Production
-# FROM node:21
-# WORKDIR /app
+RUN rm /etc/nginx/conf.d/default.conf
 
-# # Installer le serveur statique
-# RUN yarn global add serve
+COPY --from=builder /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# # Copier le build du stage 1
-# COPY --from=builder /app/dist ./build
+EXPOSE 80
 
-# # Exposer le port pour accéder au front
-EXPOSE 6602
-
-# Lancer le serveur pour servir le front
-CMD ["npm" ,"start"]
+CMD ["nginx", "-g", "daemon off;"]
