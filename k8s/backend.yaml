@@ -1,0 +1,115 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: backend-secret
+  namespace: farmbot
+type: Opaque
+stringData:
+  PORT: "5000"
+  DATABASE_URL: "postgresql://postgres:farmbot-pg-2025-s3cur3!@postgres-svc:5432/oss-chatbot-db"
+  SECRET_KEY: "a7f3e9c2b1d8f4a6e0c3b5d7f9a1e3c5b7d9f0a2c4e6b8d0f1a3c5e7b9d1f2"
+  JWT_REFRESH_SECRET: "f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3"
+  FRONT_URL: "http://192.168.2.48"
+  BACKOFFICE_URL: "http://192.168.2.50"
+  AI_URL: "http://ia-model-svc:8000"
+  # Mail — fill these in
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USER: "mehdipfe437@gmail.com"
+  SMTP_PASSWORD: "xxxxxxxxx"
+  # Weather — fill these in
+  URL_API_OPENWEATHER: ""
+  URL_API_OPENWEATHER_FORECAST: ""
+  KEY_OPENWEATHER: ""
+  # Sentinel — fill these in
+  SENTINEL_CLIENT_ID: ""
+  SENTINEL_CLIENT_SECRET: ""
+  # SMS — fill this in
+  WINSMS_API_KEY: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backend-uploads-pvc
+  namespace: farmbot
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: farmbot
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        - name: migrate
+          image: mehdino123/farmbot-backend:latest
+          command: ["npx", "prisma@6", "migrate", "deploy"]
+          envFrom:
+            - secretRef:
+                name: backend-secret
+      containers:
+        - name: backend
+          image: mehdino123/farmbot-backend:latest
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - secretRef:
+                name: backend-secret
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+          livenessProbe:
+            httpGet:
+              path: /api-docs
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api-docs
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: backend-uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-svc
+  namespace: farmbot
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 5000
+      targetPort: 5000

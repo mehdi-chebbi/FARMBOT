@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: back-office
+  namespace: farmbot
+  labels:
+    app: back-office
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: back-office
+  template:
+    metadata:
+      labels:
+        app: back-office
+    spec:
+      containers:
+        - name: back-office
+          image: mehdino123/farmbot-back-office:latest
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: back-office-svc
+  namespace: farmbot
+spec:
+  type: LoadBalancer
+  selector:
+    app: back-office
+  ports:
+    - port: 80
+      targetPort: 80

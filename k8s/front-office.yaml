@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front-office
+  namespace: farmbot
+  labels:
+    app: front-office
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: front-office
+  template:
+    metadata:
+      labels:
+        app: front-office
+    spec:
+      containers:
+        - name: front-office
+          image: mehdino123/farmbot-front-office:latest
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: front-office-svc
+  namespace: farmbot
+spec:
+  type: LoadBalancer
+  selector:
+    app: front-office
+  ports:
+    - port: 80
+      targetPort: 80
