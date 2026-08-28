@@ -1,5 +1,5 @@
 import React, { use, useEffect } from "react";
-import api from "../../../constant/api";
+import api, { API_URL } from "../../../constant/api";
 import { DataGrid } from "@mui/x-data-grid";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
@@ -330,7 +330,7 @@ export default function RecommendationsList() {
             renderCell: (params) => {
               if (!params.value) return <span>-</span>;
 
-              const fileUrl = `${process.env.REACT_APP_API_URL}${params.value}`;
+              const fileUrl = `${API_URL}${params.value}`;
               const ext = params.value.split(".").pop()?.toLowerCase();
               const isImage = ["jpg", "jpeg", "png", "gif"].includes(ext);
               const isPdf = ext === "pdf";
@@ -438,7 +438,7 @@ export default function RecommendationsList() {
                         >
                           {f.User.profileImageUrl ? (
                             <img
-                              src={`${process.env.REACT_APP_API_URL}${f.User.profileImageUrl}`}
+                              src={`${API_URL}${f.User.profileImageUrl}`}
                               alt={f.User.fullName}
                               style={{
                                 width: 20,
@@ -540,7 +540,7 @@ export default function RecommendationsList() {
                         >
                           {f.User.profileImageUrl ? (
                             <img
-                              src={`${process.env.REACT_APP_API_URL}${f.User.profileImageUrl}`}
+                              src={`${API_URL}${f.User.profileImageUrl}`}
                               alt={f.User.fullName}
                               style={{
                                 width: 20,
@@ -657,7 +657,7 @@ export default function RecommendationsList() {
                         >
                           {f.User.profileImageUrl ? (
                             <img
-                              src={`${process.env.REACT_APP_API_URL}${f.User.profileImageUrl}`}
+                              src={`${API_URL}${f.User.profileImageUrl}`}
                               alt={f.User.fullName}
                               style={{
                                 width: 20,

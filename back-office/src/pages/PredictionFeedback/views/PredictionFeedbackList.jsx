@@ -4,7 +4,7 @@ import { DataGrid } from "@mui/x-data-grid";
 import { Avatar, Box, Typography } from "@mui/material";
 import { FaThumbsUp, FaThumbsDown, FaMinusCircle } from "react-icons/fa";
 import dayjs from "dayjs";
-import api from "../../../constant/api";
+import api, { API_URL } from "../../../constant/api";
 
 export default function PredictionFeedbackList() {
   const [rows, setRows] = useState([]);
@@ -52,7 +52,7 @@ export default function PredictionFeedbackList() {
             <Avatar
               src={
                 user?.avatar
-                  ? `${process.env.REACT_APP_API_URL}${user.avatar}`
+                  ? `${API_URL}${user.avatar}`
                   : undefined
               }
             >

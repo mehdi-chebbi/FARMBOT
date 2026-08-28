@@ -1,5 +1,4 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from app.api import transcription
 from app.api import chatbot
 from app.api import prediction
@@ -10,15 +9,6 @@ from pathlib import Path
 
 app = FastAPI(title="OSS Chatbot")
 # app.add_middleware(JWTMiddleware)
-
-# Allow all origins (for development only!)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:6600", "http://localhost:6602"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # --- Resolve absolute paths based on this file ---
 BASE_DIR = Path(__file__).resolve().parent

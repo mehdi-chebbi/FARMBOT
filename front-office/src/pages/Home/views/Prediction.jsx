@@ -26,7 +26,7 @@ import swir from '../../../assets/SWIR.png';
 import terrain from '../../../assets/terrain.png';
 import Swal from 'sweetalert2';
 import { userContext } from '@/Routes';
-import api from '@/constants/api';
+import api, { API_URL } from '@/constants/api';
 
 export default function Prediction() {
   const { t, i18n } = useTranslation(); // translation hook
@@ -364,7 +364,7 @@ export default function Prediction() {
 
   const handleClick = (image) => {
     if (image) {
-      const imageUrl = `${import.meta.env.VITE_BASE_URL}${image.imageUrl}`; // Use import.meta.env instead of process.env
+      const imageUrl = `${API_URL}${image.imageUrl}`;
       setSelectedImageUrl(imageUrl); // Save the full image URL
       setDataDisplayed(image.data || []); // Save data for the selected image (e.g., coordinates or metadata)
       setPolygonDisplayed(image.polygon || []); // Save polygon data if applicable

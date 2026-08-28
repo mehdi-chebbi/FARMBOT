@@ -49,8 +49,6 @@ services:
     build: 
       context: ./front-office
       dockerfile: Dockerfile
-      args:
-        VITE_BASE_URL: http://localhost:${BACKEND_PORT}
     image: oss-chatbot-frontend:${TAG}
     container_name: oss-chatbot-frontend-${TAG}
     ports:
@@ -91,8 +89,6 @@ services:
     build:
       context: ./back-office
       dockerfile: Dockerfile
-      args:
-        REACT_APP_API_URL: http://localhost:${BACKEND_PORT}
     image: oss-chatbot-backoffice:${TAG}
     container_name: oss-chatbot-backoffice-${TAG}
     ports:

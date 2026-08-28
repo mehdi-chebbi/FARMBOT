@@ -6,8 +6,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-ARG REACT_APP_API_URL=http://localhost:6601
-ENV REACT_APP_API_URL=${REACT_APP_API_URL}
 RUN npm run build
 
 FROM nginx:1.27-alpine

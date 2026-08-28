@@ -1,18 +1,102 @@
 import { Injectable } from '@nestjs/common';
-import { MailerService } from '@nestjs-modules/mailer';
+
+type GraphMailOptions = {
+  to: string;
+  subject: string;
+  text?: string;
+  html?: string;
+};
 
 @Injectable()
 export class MailService {
-  constructor(private readonly mailerService: MailerService) { }
+  private accessToken?: string;
+  private accessTokenExpiresAt = 0;
+
+  private getRequiredEnv(name: string): string {
+    const value = process.env[name];
+    if (!value) {
+      throw new Error(`Missing required Microsoft Graph setting: ${name}`);
+    }
+    return value;
+  }
+
+  private get frontendUrl(): string {
+    return this.getRequiredEnv('FRONT_URL').replace(/\/+$/, '');
+  }
+
+  private async getAccessToken(): Promise<string> {
+    if (this.accessToken && Date.now() < this.accessTokenExpiresAt) {
+      return this.accessToken;
+    }
+
+    const tenantId = this.getRequiredEnv('AZURE_TENANT_ID');
+    const response = await fetch(
+      `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: this.getRequiredEnv('AZURE_CLIENT_ID'),
+          client_secret: this.getRequiredEnv('AZURE_CLIENT_SECRET'),
+          scope: 'https://graph.microsoft.com/.default',
+          grant_type: 'client_credentials',
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Microsoft identity token request failed (${response.status}): ${await response.text()}`,
+      );
+    }
+
+    const token = (await response.json()) as {
+      access_token: string;
+      expires_in: number;
+    };
+    this.accessToken = token.access_token;
+    this.accessTokenExpiresAt = Date.now() + (token.expires_in - 60) * 1000;
+    return this.accessToken;
+  }
+
+  private async sendGraphMail(options: GraphMailOptions) {
+    const sender = this.getRequiredEnv('OUTLOOK_SENDER_EMAIL');
+    const response = await fetch(
+      `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sender)}/sendMail`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${await this.getAccessToken()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: {
+            subject: options.subject,
+            body: {
+              contentType: options.html ? 'HTML' : 'Text',
+              content: options.html ?? options.text ?? '',
+            },
+            toRecipients: [
+              { emailAddress: { address: options.to } },
+            ],
+          },
+          saveToSentItems: true,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Microsoft Graph sendMail failed (${response.status}): ${await response.text()}`,
+      );
+    }
+
+    return { success: true, status: response.status };
+  }
 
   private async send(to: string, subject: string, html: string) {
     try {
-      const response = await this.mailerService.sendMail({
-        from: `"FARMBOT"`,
-        to,
-        subject,
-        html,
-      });
+      const response = await this.sendGraphMail({ to, subject, html });
       console.log('Email sent successfully:', response);
       return response;
     } catch (error) {
@@ -27,8 +111,7 @@ export class MailService {
     text: string,
     html?: string,
   ) {
-    const info = await this.mailerService.sendMail({
-      from: `"FARMBOT"`,
+    const info = await this.sendGraphMail({
       to,
       subject,
       text,
@@ -166,7 +249,7 @@ export class MailService {
           Cliquez sur le bouton ci-dessous pour vous connecter à la plateforme avec vos identifiants :
         </p>
         <div style="text-align:center;margin-top:30px">
-          <a href="http://localhost:3000/login?forceLogout=true&email=${encodeURIComponent(to)}"
+          <a href="${this.frontendUrl}/login?forceLogout=true&email=${encodeURIComponent(to)}"
              style="background:#1976d2;color:white;padding:12px 24px;text-decoration:none;border-radius:4px;display:inline-block;font-weight:bold"
              target="_blank">
             Se connecter
@@ -218,7 +301,7 @@ export class MailService {
           </p>
 
           <div style="text-align:center;margin:30px 0;">
-            <a href="http://localhost:3000/login" target="_blank"
+            <a href="${this.frontendUrl}/login" target="_blank"
                style="background:#1976d2;color:#fff;text-decoration:none;padding:15px 35px;border-radius:30px;font-weight:bold;font-size:16px;display:inline-block;box-shadow:0 4px 12px rgba(25,118,210,0.3);">
               🎯 Accéder à la session
             </a>
@@ -251,7 +334,7 @@ export class MailService {
     timestamp: string,
     ipAddress?: string,
   ) {
-    const loginLink = `http://localhost:3000/login`;
+    const loginLink = `${this.frontendUrl}/login`;
     return this.send(
       to,
       '🔒 Confirmation de changement de mot de passe',
@@ -308,7 +391,7 @@ export class MailService {
     timestamp: string,
     ipAddress?: string,
   ) {
-    const loginLink = `http://localhost:4028`;
+    const loginLink = this.frontendUrl;
     return this.send(
       to,
       'Confirmation de changement de mot de passe',
@@ -361,7 +444,7 @@ export class MailService {
   }
 
   async sendPasswordResetEmailV2(to: string, token: string) {
-    const resetLink = `http://localhost:3000/ResetPasswordPage?token=${token}&email=${to}`;
+    const resetLink = `${this.frontendUrl}/ResetPasswordPage?token=${token}&email=${encodeURIComponent(to)}`;
     return this.send(
       to,
       '🔐 Nouvelle demande de réinitialisation - Plateforme LMS',
@@ -467,7 +550,7 @@ export class MailService {
       <p>Ce code est valable pendant 5 minutes.</p>
     `,
     };
-    await this.mailerService.sendMail(mailOptions);
+    await this.sendGraphMail(mailOptions);
   }
   async sendWelcomeEmailverification(
     to: string,
@@ -476,7 +559,7 @@ export class MailService {
   ) {
     const trackingPixel = `<img src="https://0de3-196-177-86-16.ngrok-free.app/track/open?email=${encodeURIComponent(to)}" width="1" height="1" style="display:none;" />`;
 
-    await this.mailerService.sendMail({
+    await this.sendGraphMail({
       to,
       subject: '🎉 Bienvenue sur la plateforme',
       html: `
@@ -558,7 +641,7 @@ export class MailService {
 
           <!-- Bouton d'action -->
           <div style="text-align:center;margin:35px 0">
-            <a href="http://localhost:3000/dashboard"
+            <a href="${this.frontendUrl}/dashboard"
                style="background:linear-gradient(135deg, #4caf50 0%, #45a049 100%);color:#ffffff;padding:16px 32px;text-decoration:none;border-radius:50px;font-weight:600;font-size:16px;display:inline-block;box-shadow:0 4px 15px rgba(76,175,80,0.4);transition:all 0.3s ease"
                target="_blank">
               🚀 Accéder à mon espace
@@ -844,7 +927,7 @@ export class MailService {
 
           <!-- Bouton d'action -->
           <div style="text-align:center;margin:35px 0">
-            <a href="http://localhost:3000/dashboard"
+            <a href="${this.frontendUrl}/dashboard"
                style="background:linear-gradient(135deg, #4caf50 0%, #45a049 100%);color:#ffffff;padding:16px 32px;text-decoration:none;border-radius:50px;font-weight:600;font-size:16px;display:inline-block;box-shadow:0 4px 15px rgba(76,175,80,0.4);transition:all 0.3s ease"
                target="_blank">
               🚀 Voir tous mes feedbacks
@@ -995,7 +1078,7 @@ export class MailService {
 
           <!-- Bouton d'action -->
           <div style="text-align:center;margin:30px 0;">
-            <a href="http://localhost:3000/dashboard"
+            <a href="${this.frontendUrl}/dashboard"
                style="background:linear-gradient(135deg, #4caf50 0%, #45a049 100%);color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:25px;font-weight:600;font-size:16px;display:inline-block;box-shadow:0 4px 15px rgba(76,175,80,0.4);transition:all 0.3s ease"
                target="_blank">
               🚀 Voir mon dashboard

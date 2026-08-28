@@ -44,3 +44,5 @@ dump-*
 **/.vscode/
 **/.DS_Store
 **/Thumbs.db
+# Kubernetes secrets (contains real credentials)
+/k8s/secret.yaml

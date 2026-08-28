@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import api from "../../../constant/api";
+import api, { API_URL } from "../../../constant/api";
 import { useNavigate } from "react-router-dom";
 
 export default function EditRecommendation({
@@ -171,7 +171,7 @@ console.log(formData.keys());
             <p>
               Current file:{" "}
               <a
-                href={`${process.env.REACT_APP_API_URL}${auxRecommendation.fileUrl}`}
+                href={`${API_URL}${auxRecommendation.fileUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
