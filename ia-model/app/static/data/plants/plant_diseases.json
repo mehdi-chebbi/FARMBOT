@@ -1,0 +1,224 @@
+{
+  "plants": [
+    {
+      "plant": "Durum Wheat",
+      "diseases": [
+        {
+          "name": "Rust",
+          "description": "Rust is a common and damaging fungal disease of durum wheat caused by various Puccinia species. Stem rust (P. graminis f. sp. tritici), leaf rust (P. triticina), and stripe rust (P. striiformis f. sp. tritici) infect stems and leaves, producing reddish-brown, orange, or yellow pustules. Infections reduce photosynthesis, weaken plants, and lower yield and grain quality.",
+          "prediction_parameters": "Moderate temperatures (10–25°C), high humidity, leaf wetness from dew/rain, and wind-dispersed spores raise risk. Susceptible varieties, nearby early infections, and crop residues increase local pressure. Weather-based models and field scouting guide fungicide timing."
+        },
+        {
+          "name": "Smut",
+          "description": "Loose smut infects during flowering. The pathogen enters open flowers and remains dormant in the seed embryo. Next season, infected plants develop heads replaced by black, powdery teliospores that spread by wind and infect nearby flowering wheat.",
+          "prediction_parameters": "Warm (15–25°C), dry to moderately humid weather during flowering favors infection of open florets. Low rainfall and calm conditions increase success. Untreated farm‑saved seed and susceptible cultivars are key risk factors; disease develops systemically from infected seeds."
+        },
+        {
+          "name": "Blight",
+          "description": "Foliar disease with small, oval to elongated brown/black lesions often with yellow halos. Lesions coalesce under warm, humid conditions, causing large necrotic areas and premature leaf death. May affect roots/crown, spreading via infected seed, debris, and rain splash; common in irrigated or poorly rotated wheat fields.",
+          "prediction_parameters": "Favored by warm temperatures (20–30°C), high humidity, prolonged leaf wetness, frequent rainfall/irrigation, dense planting, continuous wheat, infected/untreated seed, and residue. Poor drainage and excessive nitrogen increase risk by creating dense, humid canopies."
+        },
+        {
+          "name": "Septoria tritici blotch",
+          "description": "Major foliar disease beginning as chlorotic spots on lower leaves that expand into tan or gray-brown lesions aligned with veins and dotted with dark pycnidia. Lesions can coalesce, leading to premature leaf death and yield losses up to 35–50%.",
+          "prediction_parameters": "Cool, wet weather (15–20°C) with leaf wetness >20 h, frequent rainfall, high humidity, and dense canopies. Often starts on lower leaves and moves upward; early infections before flag leaf emergence signal high risk."
+        },
+        {
+          "name": "Tan spot",
+          "description": "Caused by Pyrenophora tritici‑repentis. Starts as small tan to light‑brown lesions on lower leaves, expanding into oval/lens‑shaped spots with yellow halos. Lesions may merge, leading to necrosis and premature death. Survives on stubble; spreads by windborne spores.",
+          "prediction_parameters": "Cool to moderate temperatures (15–25°C) with high humidity and leaf wetness >6–8 h. Frequent rainfall/dew, infected residue (esp. reduced tillage), and crop history elevate risk."
+        }
+      ]
+    },
+    {
+      "plant": "Barley",
+      "diseases": [
+        {
+          "name": "Powdery mildew",
+          "description": "Caused by Blumeria graminis f. sp. hordei. Appears as white, powdery growth on leaves/stems/spikes, starting on lower leaves and moving upward. Infected tissue yellows and dies, reducing photosynthesis and yield.",
+          "prediction_parameters": "Mild temperatures (15–22°C) with high humidity but little/no rainfall (dry leaf surface). Dew/high nighttime humidity, dense canopies, early sowing, and susceptible varieties increase risk."
+        },
+        {
+          "name": "Rhynchosporium",
+          "description": "Affects leaves, sheaths, and sometimes glumes. Water‑soaked gray-green spots expand into oval/irregular lesions with dark margins and pale centers, giving a scalded appearance; lesions can merge and kill large leaf areas.",
+          "prediction_parameters": "Cool, wet weather (12–20°C) and leaf wetness >10 h, especially after rain/dew. Dense canopies, continuous barley, infected residue, and frequent showers during early growth increase risk."
+        }
+      ]
+    },
+    {
+      "plant": "Maize",
+      "diseases": [
+        {
+          "name": "Fungal infections",
+          "description": "Common diseases affecting leaves, stalks, ears, and roots; thrive in warm, humid conditions. Symptoms include leaf spots, moldy kernels, rotting stalks, and reduced vigor. Spread via wind, rain splash, and residue.",
+          "prediction_parameters": "Develop at 20–30°C with high humidity and leaf wetness >6–12 h. Residue from previous maize crops and susceptible hybrids raise risk. Monitor humidity, temperature, rainfall, and early signs to guide fungicide timing."
+        },
+        {
+          "name": "Lethal necrosis",
+          "description": "Devastating viral disease from combined infection of MCMV and a potyvirus (often SCMV). Starts with yellow streaks/mottling on young leaves, followed by drying, stunting, and plant death; poor ear development or sterility can occur. Spread by thrips, beetles, aphids, and infected seed.",
+          "prediction_parameters": "Occurs when both viruses are present. Warm (20–30°C), humid conditions favor vector multiplication. History of MLN, infected seed, and early-season vector pressure increase risk; monitor vector populations and use virus‑free seed."
+        }
+      ]
+    },
+    {
+      "plant": "Chickpeas",
+      "diseases": [
+        {
+          "name": "Ascochyta blight",
+          "description": "Caused by Ascochyta rabiei; affects leaves, stems, pods, and seeds. Small dark lesions with concentric rings/target pattern, often with yellow margins; can cause stem breakage and seed infection.",
+          "prediction_parameters": "Develops rapidly at 15–25°C with humidity/leaf wetness >10 h, especially after rain or heavy dew. Infected seed, prior residue, dense canopies, and poor air circulation increase risk."
+        },
+        {
+          "name": "Fusarium wilt",
+          "description": "Soil‑borne Fusarium oxysporum f. sp. ciceris infects roots and vascular system, causing yellowing/wilting of lower leaves, stunting, and death. Brown discoloration of xylem visible on stem cross‑section; persists in soil via chlamydospores.",
+          "prediction_parameters": "Warm soils (25–30°C) with moderate moisture favor infection. Sandy, neutral to slightly alkaline soils are conducive. High pathogen population, susceptible varieties, and repeated chickpea cultivation raise risk."
+        }
+      ]
+    },
+    {
+      "plant": "Fava Beans",
+      "diseases": [
+        {
+          "name": "Chocolate spot disease",
+          "description": "Primarily caused by Botrytis fabae (sometimes B. cinerea). Small dark lesions on leaves, stems, pods enlarge and coalesce under humidity, leading to necrosis, defoliation, flower abortion, and reduced pod set.",
+          "prediction_parameters": "Cool, moist conditions (15–22°C) with RH >90% and prolonged leaf wetness, especially during flowering/pod‑filling. Dense planting, poor air flow, and prior infection/residue raise risk."
+        },
+        {
+          "name": "Rust",
+          "description": "Caused by Uromyces viciae‑fabae; small reddish-brown pustules that release powdery spores, often with yellow halos; leads to necrosis, leaf drop, and reduced vigor.",
+          "prediction_parameters": "Warm temperatures (18–25°C) with high humidity and ≥6 h leaf wetness. History of rust, early planting, dense canopies, and nearby infected plants increase risk."
+        }
+      ]
+    },
+    {
+      "plant": "Olives",
+      "diseases": [
+        {
+          "name": "Olive knot",
+          "description": "Bacterial disease (Pseudomonas savastanoi pv. savastanoi) causing rough, woody galls (“knots”) on twigs, branches, sometimes trunks/leaves. Knots disrupt sap flow; spread via rain splash, contaminated tools, and wounds; favored by humid, rainy conditions.",
+          "prediction_parameters": "Temperatures 18–28°C with high humidity/rainfall facilitate spread via rain splash. Infection occurs through wounds (pruning, hail, frost, insects). Monitoring rain events and injury occurrence guides management."
+        },
+        {
+          "name": "Verticillium wilt",
+          "description": "Soil‑borne Verticillium dahliae infects via roots; moves through xylem, blocking water flow. Sudden wilting, leaf yellowing/browning, defoliation (often one‑sided); chronic dieback over seasons. Thrives in cool, moist soils; favored by heavy irrigation and poor drainage.",
+          "prediction_parameters": "High risk in soils with Verticillium presence, especially after susceptible crops (cotton, tomato, potato). Cool (15–25°C), moist soils, frequent irrigation/poor drainage, susceptible cultivars, young/stressed trees, and high inoculum density elevate risk."
+        },
+        {
+          "name": "Anthracnose",
+          "description": "Caused by Colletotrichum spp. (e.g., C. acutatum, C. gloeosporioides). Affects fruits with soft, sunken dark lesions that may ooze orange spore masses; infected olives shrivel and drop; can also infect twigs/leaves causing dieback.",
+          "prediction_parameters": "During ripening, warm temperatures (20–28°C) with persistent humidity/rain and >12 h wetness promote infection. Presence of mummified fruits, dense canopies, and poor air circulation increase risk."
+        }
+      ]
+    },
+    {
+      "plant": "Date Palm",
+      "diseases": [
+        {
+          "name": "Fusarium wilt",
+          "description": "Vascular disease caused by Fusarium oxysporum (non‑albedinis). Enters through roots, blocks water flow causing yellowing, wilting, and drying of fronds (often one‑sided). Brown vascular streaks present; spread via contaminated soil, water, tools; favored by warm, moist conditions.",
+          "prediction_parameters": "Warm (25–30°C), moist soils, poor drainage, and plant stress increase risk. History of contaminated soil, infected offshoots, and unsanitized tools elevate risk; soil health, temperature, and irrigation practices are key."
+        },
+        {
+          "name": "Bayoud",
+          "description": "Lethal vascular disease caused by Fusarium oxysporum f. sp. albedinis. Enters via roots; spreads through xylem causing wilting, leaf drying, and tree death. Often begins with whitish discoloration on fronds; persists in soil for decades; prevalent in North Africa.",
+          "prediction_parameters": "More likely in light, sandy soils in hot, arid regions (25–30°C). Spreads via infected soil, water, and offshoots; root wounding increases susceptibility. Presence of inoculum and non‑certified planting material are key risk factors."
+        }
+      ]
+    },
+    {
+      "plant": "Citrus Fruits",
+      "diseases": [
+        {
+          "name": "Citrus greening",
+          "description": "Caused by Candidatus Liberibacter spp., transmitted by Asian citrus psyllid (Diaphorina citri). Leaves show mottled yellowing; fruits are small, misshapen, bitter, and may remain partially green. Leads to dieback and tree collapse; no cure—management relies on early detection, vector control, and certified disease‑free plants.",
+          "prediction_parameters": "Spread coincides with psyllid activity in warm, humid climates (25–30°C) and flush growth. Risk increases with poor vector control, movement of infected material, and limited monitoring. Scouting and trap data with climate inputs support prediction."
+        },
+        {
+          "name": "Black spot",
+          "description": "Caused by Phyllosticta citricarpa. Hard black lesions on rind with yellow halos; spots can merge into cracked patches; may cause early fruit drop. Thrives in warm, humid climates during fruit development; spreads via rain splash, wind, and debris.",
+          "prediction_parameters": "Warm, wet conditions (20–30°C) with leaf/fruit wetness >12 h, extended rainfall/humidity during fruit set/development, fallen infected leaves, and wind‑driven rain increase risk."
+        },
+        {
+          "name": "Anthracnose",
+          "description": "Caused by Colletotrichum gloeosporioides. Dark, sunken fruit spots (sometimes with pink spore masses); can cause fruit rot in storage; on leaves/twigs, brown lesions, leaf drop, and twig dieback, especially in wet conditions.",
+          "prediction_parameters": "Warm temperatures (25–30°C) with high humidity and frequent rainfall; extended wetness promotes infection. Infected debris, poor air flow, and dense canopies elevate risk."
+        }
+      ]
+    },
+    {
+      "plant": "Grapes",
+      "diseases": [
+        {
+          "name": "Downy mildew",
+          "description": "Caused by Plasmopara viticola. Yellowish, oily spots on upper leaf surface; white downy growth on undersides after wet nights. Infected berries may shrivel/drop; severe infections cause defoliation and yield/quality loss.",
+          "prediction_parameters": "Warm (18–25°C) with high humidity and leaf wetness ≥4–6 h, especially after rain/heavy dew. Primary infections in spring when soil >10°C and rain disperses overwintering spores. Dense canopies/poor air circulation favor spread."
+        },
+        {
+          "name": "Powdery mildew",
+          "description": "Caused by Erysiphe necator. White powdery growth on leaves, shoots, flowers, and berries; leaves may curl; berries may crack/shrivel or fail to ripen. Does not require free water; thrives in warm, dry conditions with humidity.",
+          "prediction_parameters": "Moderate to warm temperatures (20–30°C) and RH 60–90%, with dry days and humid nights. Dense canopies, poor air circulation, shaded areas, and overwintering inoculum increase risk."
+        },
+        {
+          "name": "Botrytis bunch rot",
+          "description": "Caused by Botrytis cinerea. Soft brown berry rot with gray fuzzy mold under humidity; spreads rapidly in dense canopies, favored by cool‑mild temps and high humidity, especially after rain/dew/irrigation; enters via wounds or split berries.",
+          "prediction_parameters": "Cool–mild (15–25°C) with RH >90% and free moisture on clusters >15 h, particularly during ripening. Dense canopies, frequent precipitation, and berry damage (insects/hail/splitting) heighten risk."
+        }
+      ]
+    },
+    {
+      "plant": "Tomatoes",
+      "diseases": [
+        {
+          "name": "Early blight",
+          "description": "Early blight (Alternaria solani): dark target‑like spots with yellow halos on older leaves, leading to defoliation and yield loss. Late blight (Phytophthora infestans): water‑soaked or dark lesions on leaves/stems/fruits with white mold under humidity; can rapidly destroy plants in cool, wet weather.",
+          "prediction_parameters": "Early blight: warm (24–29°C), moderate‑high humidity, frequent leaf wetness from rain/irrigation. Late blight: cooler (15–22°C), very high humidity, prolonged moisture. Both favored by frequent rain/dew/fog and dense canopies with poor airflow."
+        },
+        {
+          "name": "Bacterial wilt",
+          "description": "Caused by Ralstonia solanacearum. Soil‑borne bacterium enters via roots and colonizes xylem, causing rapid wilting, yellowing, and plant collapse, often without leaf lesions.",
+          "prediction_parameters": "High soil temperatures (25–35°C), excess soil moisture, poor drainage, root injuries, and fields with disease history increase risk. Monitoring soil/water pathogen presence aids prediction."
+        },
+        {
+          "name": "Nematodes",
+          "description": "Primarily root‑knot nematodes (Meloidogyne spp.) causing galls on roots, leading to stunting, wilting, and poor fruiting.",
+          "prediction_parameters": "Light sandy soils favor movement; most active at 20–30°C with moderate moisture. Prior susceptible crops, volunteer hosts, and weeds increase risk. Soil sampling to assess nematode density is key."
+        }
+      ]
+    },
+    {
+      "plant": "Potatoes",
+      "diseases": [
+        {
+          "name": "Bacterial wilt",
+          "description": "Caused by Ralstonia solanacearum; infects underground tubers causing soft rot in addition to above‑ground wilting. Makes crop unmarketable when tubers rot.",
+          "prediction_parameters": "High soil temperatures (25–35°C), excess moisture, poor drainage, and field history raise risk. Monitor pathogen presence in soil/water to anticipate outbreaks."
+        },
+        {
+          "name": "Nematodes",
+          "description": "Root‑knot (Meloidogyne spp.) and potato cyst nematodes (Globodera spp.). Damage roots and tubers, causing rough skin and reduced yield; cyst nematodes persist in soil.",
+          "prediction_parameters": "Light sandy soils, 20–30°C activity, moderate soil moisture, cropping history with susceptible hosts, and volunteer plants/weeds increase risk. Use soil sampling to guide pre‑plant treatments/resistant varieties."
+        },
+        {
+          "name": "Lethal necrosis",
+          "description": "Severe viral complex, typically synergy of PVY with PVA/related viruses. Rapid yellowing and necrosis of leaves/stems, wilting, and plant death. Symptoms include chlorotic mottling, blackened veins, leaf drop, and stem lesions; transmitted by aphids and infected seed tubers.",
+          "prediction_parameters": "Presence of infected seed tubers, high aphid populations (e.g., Myzus persicae), and moderate temperatures (15–25°C). Early mixed infections heighten severity; monitor vectors and use certified virus‑free seed."
+        }
+      ]
+    },
+    {
+      "plant": "Onions & Garlic",
+      "diseases": [
+        {
+          "name": "Downy mildew",
+          "description": "Caused by Peronospora destructor. Pale green to yellow elongated patches on leaves develop purple‑gray fuzzy growth under humidity; leaves collapse, dry, and die prematurely, reducing bulb size/quality.",
+          "prediction_parameters": "Cool temperatures (10–20°C), RH >90%, and leaf wetness ≥6 h. Dense canopies and poor airflow, early crop growth, infected debris, and nearby Allium hosts increase risk."
+        },
+        {
+          "name": "Onion white rot",
+          "description": "Caused by Sclerotium cepivorum. Yellowing and wilting of leaves followed by bulb rot with white fungal growth and black sclerotia. Thrives in cool, moist soils; spreads via contaminated soil, tools, or infected sets; long‑lived sclerotia complicate control.",
+          "prediction_parameters": "Cool soils (10–20°C), high moisture, and Allium root exudates triggering sclerotia germination. Poor drainage, dense planting, and field history of Allium crops increase risk."
+        }
+      ]
+    }
+  ]
+}

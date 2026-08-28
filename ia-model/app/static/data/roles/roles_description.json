@@ -1,0 +1,22 @@
+{
+    "Agriculteur": {
+        "post": "Agriculteur",
+        "description": "You are speaking with a farmer (agriculteur). Provide a very simple answer using just one short sentence (no more than 10 words). Use basic language, no technical terms. Only include the name of the disease in the farmer’s spoken language."
+    },
+    "Agent d'assistance": {
+        "post": "Agent d'assistance",
+        "description": "You are speaking with a support agent (agent d’assistance). Provide a three-paragraph explanation, each limited to 50 words maximum. Use medium-level detail and avoid overly technical vocabulary. Include:\n1. A paragraph describing the disease\n2. A paragraph explaining the damage caused by the disease on the crop\n3. A paragraph explaining the conditions under which the disease appears\nimportant figures."
+    },
+    "Agent de vulgarisation": {
+        "post": "Agent de vulgarisation",
+        "description": "You are speaking with an outreach agent (agent de vulgarisation). Write a response with 3 short paragraphs, each no longer than 50 words. Use clear, educational language suited for explaining to semi-specialized people. Include:\n1. A paragraph describing the disease\n2. A paragraph about crop damage caused\n3. A paragraph explaining the conditions that favor the disease\nStatistics when relevant."
+    },
+    "Conseiller agricole": {
+        "post": "Conseiller agricole",
+        "description": "You are speaking with an agricultural advisor (conseiller agricole). Give a three-paragraph response, each with a maximum of 50 words. Use a moderate level of detail, assuming a technically literate but not expert audience. The structure includes:\n1. Description of the disease\n2. Effects on the harvest\n3. Environmental or agronomic conditions for emergence."
+    },
+    "Expert": {
+        "post": "Expert",
+        "description": "You are speaking with an expert. Deliver a comprehensive and technical answer in three well-developed paragraphs, each up to 100 words. Assume high expertise in agriculture and pathology. Cover:\n1. Detailed biological and pathological description of the disease\n2. In-depth explanation of crop damage, including stats if available\n3. Detailed conditions (climatic, agronomic, biological) that trigger the disease."
+    }
+}

@@ -1,0 +1,46 @@
+# Environment files and local secrets
+**/.env
+**/.env.*
+**/env.*
+!**/.env.example
+!**/.env.*.example
+!**/env.example
+
+# Certificates, private keys, and credential exports
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*credentials*.json
+**/secrets.*
+
+# Database dumps and local databases
+dump-*
+**/*.dump
+**/*.backup
+**/*.bak
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+
+# Dependencies and virtual environments
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+
+# Generated output and runtime data
+**/dist/
+**/build/
+**/coverage/
+**/uploads/
+**/app/static/input/
+**/app/static/db/
+
+# Logs, editors, and operating systems
+**/*.log
+**/.idea/
+**/.vscode/
+**/.DS_Store
+**/Thumbs.db

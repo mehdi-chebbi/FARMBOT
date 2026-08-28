@@ -1,0 +1,89 @@
+{
+  "name": "oss-front-office",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "rocketCritical": {
+    "dependencies": [
+      "react",
+      "react-dom",
+      "prop-types",
+      "react-router-dom",
+      "@dhiwise/component-tagger",
+      "@tailwindcss/typography",
+      "recharts"
+    ],
+    "devDependencies": [
+      "@vitejs/plugin-react",
+      "vite",
+      "tailwindcss",
+      "autoprefixer",
+      "postcss",
+      "eslint",
+      "prettier"
+    ],
+    "scripts": [
+      "start",
+      "build",
+      "preview",
+      "serve",
+      "lint",
+      "lint:fix",
+      "format"
+    ],
+    "warning": "🚨 CRITICAL: DO NOT REMOVE OR MODIFY ABOVE DEPENDENCIES - Required for app functionality"
+  },
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve": "vite preview",
+    "format": "prettier --write \"src/**/*.{js,jsx,css,md,json}\""
+  },
+  "dependencies": {
+    "@dhiwise/component-tagger": "^1.0.10",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@headlessui/react": "^2.2.9",
+    "@heroicons/react": "^2.2.0",
+    "@mui/icons-material": "^7.3.1",
+    "@mui/material": "^7.3.1",
+    "@tailwindcss/typography": "^0.5.16",
+    "axios": "^1.11.0",
+    "i18next": "^25.5.2",
+    "i18next-browser-languagedetector": "^8.2.0",
+    "leaflet": "^1.9.4",
+    "leaflet-draw": "^1.0.4",
+    "lucide-react": "^0.539.0",
+    "moment": "^2.30.1",
+    "prop-types": "^15.8.1",
+    "react": "^18.2.0",
+    "react-calendar": "^6.0.0",
+    "react-confetti": "^6.4.0",
+    "react-dom": "^18.2.0",
+    "react-easy-crop": "^5.5.2",
+    "react-i18next": "^15.7.3",
+    "react-icons": "^5.5.0",
+    "react-leaflet": "4",
+    "react-leaflet-draw": "^0.20.6",
+    "react-markdown": "^10.1.0",
+    "react-phone-number-input": "^3.4.12",
+    "react-router-dom": "6.0.2",
+    "react-toastify": "^11.0.5",
+    "recharts": "^2.15.2",
+    "sweetalert2": "^11.23.0",
+    "sweetalert2-react-content": "^5.1.0",
+    "tailwindcss-rtl": "^0.9.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "4.3.4",
+    "autoprefixer": "10.4.2",
+    "globals": "^15.15.0",
+    "postcss": "8.4.8",
+    "prettier": "^3.5.3",
+    "tailwindcss": "3.4.6",
+    "vite": "5.0.0"
+  }
+}

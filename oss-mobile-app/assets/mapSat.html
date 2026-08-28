@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Farm Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet/dist/leaflet.css"
+    />
+    <style>
+      html, body, #map { height: 100%; margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+      // Initialize map
+      var map = L.map('map').setView([0, 0], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      var farmPolygon = null;
+      var imageLayer = null;
+
+      function drawFarm(coordinates) {
+        if (farmPolygon) map.removeLayer(farmPolygon);
+        if (!coordinates || !coordinates.length) return;
+
+        farmPolygon = L.polygon(coordinates, { color: 'green' }).addTo(map);
+        map.fitBounds(farmPolygon.getBounds());
+      }
+
+      function showImage(url) {
+        if (imageLayer) map.removeLayer(imageLayer);
+        if (!url) return;
+        imageLayer = L.imageOverlay(url, farmPolygon.getBounds()).addTo(map);
+      }
+
+      // Listen to React Native messages
+      document.addEventListener('message', function(event) {
+        var data = JSON.parse(event.data);
+        drawFarm(data.coordinates || []);
+        showImage(data.imageUrl);
+      });
+    </script>
+  </body>
+</html>

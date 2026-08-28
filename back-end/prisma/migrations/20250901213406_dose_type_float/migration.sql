@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Recommendation" ALTER COLUMN "dose" SET DATA TYPE DOUBLE PRECISION;
