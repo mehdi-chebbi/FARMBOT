@@ -6,7 +6,7 @@ metadata:
 data:
   PORT: "5000"
   AI_URL: "http://ai-model:8000"
-  FRONT_URL: "http://192.168.2.27"
+  FRONT_URL: "https://farmbot.oss-online.org"
   BACKOFFICE_URL: "http://192.168.2.46"
   URL_API_OPENWEATHER: "https://api.openweathermap.org/data/2.5/weather"
   URL_API_OPENWEATHER_FORECAST: "https://api.openweathermap.org/data/2.5/forecast"

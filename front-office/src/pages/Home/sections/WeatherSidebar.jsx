@@ -34,7 +34,7 @@ export default function WeatherSidebar() {
 
                   <div className="flex items-center justify-center mt-3">
                     <img
-                      src={`http://openweathermap.org/img/w/${currentWeatherData.icon}.png`}
+                      src={`https://openweathermap.org/img/w/${currentWeatherData.icon}.png`}
                       alt="weather"
                       className="w-24"
                     />
@@ -83,7 +83,7 @@ export default function WeatherSidebar() {
                   <div key={idx} className="p-2 border rounded-lg shadow-sm m-2">
                     <div className="flex flex-col items-center ">
                       <img
-                        src={`http://openweathermap.org/img/w/${forecast.icon}.png`}
+                        src={`https://openweathermap.org/img/w/${forecast.icon}.png`}
                         alt="icon"
                         className="w-12"
                       />

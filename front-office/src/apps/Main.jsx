@@ -365,7 +365,7 @@ export default function Main({ user, setUser, setOpenDrawer, openDrawer }) {
                       </span>
 
                       <img
-                        src={`http://openweathermap.org/img/w/${currentWeatherData.icon}.png`}
+                        src={`https://openweathermap.org/img/w/${currentWeatherData.icon}.png`}
                         alt="weather"
                         className="w-8 h-8 mr-3"
                       />
@@ -412,7 +412,7 @@ export default function Main({ user, setUser, setOpenDrawer, openDrawer }) {
                           </span>
                           {day.icon && (
                             <img
-                              src={`http://openweathermap.org/img/w/${day.icon}.png`}
+                              src={`https://openweathermap.org/img/w/${day.icon}.png`}
                               alt="weather icon"
                               className="w-8 h-8"
                             />
